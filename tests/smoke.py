@@ -35,11 +35,12 @@ st = usage.stats()
 assert st["n_samples"] == 0 and st["idle"] == {}
 
 env = dict(os.environ)
-p = subprocess.Popen([sys.executable, "-m", "menglab", "--no-browser"], env=env,
+log = open(os.path.join(tmp, "server.log"), "w+", encoding="utf-8")
+p = subprocess.Popen([sys.executable, "-m", "menglab", "--no-browser"], env=env, stdout=log, stderr=subprocess.STDOUT,
                      cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
     info = None
-    for _ in range(50):
+    for _ in range(300):
         try:
             info = paths.load_json("running.json", None)
             if info:
@@ -48,7 +49,9 @@ try:
         except Exception:
             pass
         time.sleep(0.2)
-    assert info, "起動しなかった"
+    if not info:
+        log.seek(0)
+        sys.exit(f"起動しなかった (終了コード {p.poll()})\n{log.read()}")
     port, tok = info["port"], info["url"].split("#t=")[1]
 
     def call(path, token=tok, method="GET", body=None):
