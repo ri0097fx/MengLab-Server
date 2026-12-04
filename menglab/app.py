@@ -323,6 +323,9 @@ def _running_url():
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    for f in (sys.stdout, sys.stderr):
+        if f and hasattr(f, "reconfigure"):
+            f.reconfigure(errors="replace")
     no_browser = "--no-browser" in argv
     url = _running_url()
     if url:

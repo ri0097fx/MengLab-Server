@@ -72,5 +72,9 @@ try:
     assert call("/api/watch", method="POST", body={"name": "4090-0", "on": True})[0] == 200
     assert json.loads(call("/api/state")[1])["watch"] == ["4090-0"]
     print("ok")
+except BaseException:
+    log.seek(0)
+    print("--- server log ---\n" + log.read())
+    raise
 finally:
     p.terminate()
