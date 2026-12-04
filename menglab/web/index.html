@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究室 GPU</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="title">
+    <h1>研究室 GPU</h1>
+    <span id="sub" class="dim">読み込み中…</span>
+  </div>
+  <div class="top-actions">
+    <button id="btn-refresh" class="act" title="更新 (Ctrl+R)">更新</button>
+    <button id="btn-stats" class="act">利用状況</button>
+    <button id="btn-account" class="act quiet" title="ログイン情報">—</button>
+    <button id="btn-quit" class="act quiet" title="アプリを終了">終了</button>
+  </div>
+</header>
+
+<main id="main" hidden>
+  <section class="hero">
+    <div class="hero-item"><div id="h-free" class="hero-num up">–</div><div id="h-free-l" class="dim">空き</div></div>
+    <div class="hero-item"><div id="h-idle" class="hero-num warn">–</div><div class="dim">予約中だが動いていない</div></div>
+    <div class="hero-item"><div id="h-busy" class="hero-num down">–</div><div class="dim">使用中</div></div>
+    <div class="hero-item wide"><div id="h-next" class="hero-name">–</div><div id="h-next-l" class="dim">次に空く</div></div>
+  </section>
+
+  <section id="mine" class="mine" hidden></section>
+
+  <section class="toolbar">
+    <div id="filters" class="tabs"></div>
+    <div id="types" class="tabs minor"></div>
+    <div class="spacer"></div>
+    <select id="sort" title="並べ方">
+      <option value="0">空いている順</option>
+      <option value="1">名前順</option>
+      <option value="2">早く空く順</option>
+      <option value="3">使用率の高い順</option>
+    </select>
+    <input id="q" type="search" placeholder="名前・予約者で絞り込み (Ctrl+F)">
+  </section>
+
+  <div class="table">
+    <div class="row head">
+      <div></div><div>サーバー</div><div>予約者・期限</div><div>GPU 使用率</div>
+      <div class="c-mem">メモリ</div><div class="c-temp">温度</div><div></div>
+    </div>
+    <div id="rows"></div>
+    <div id="empty" class="dim empty" hidden>条件に合うサーバーはありません。</div>
+  </div>
+</main>
+
+<section id="login" class="login" hidden>
+  <h2>研究室サーバーのサイトにログイン</h2>
+  <p class="dim">サイト (WordPress) と同じユーザー名とパスワードです。この PC にだけ保存します。</p>
+  <form id="login-form">
+    <label>ユーザー名<input name="user" autocomplete="username" required></label>
+    <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+    <details><summary class="dim">サイトの URL</summary>
+      <label><input name="site" placeholder="http://192.168.50.138/lab_server/"></label>
+    </details>
+    <div class="err" id="login-err"></div>
+    <button class="act primary" type="submit">ログイン</button>
+  </form>
+</section>
+
+<section id="notoken" class="login" hidden>
+  <h2>起動したときの画面から開いてください</h2>
+  <p class="dim">アプリをもう一度起動すると、この画面が正しく開きます。</p>
+</section>
+
+<!-- 利用状況 -->
+<dialog id="stats" class="wide-dialog">
+  <div class="dlg-head">
+    <h2>利用状況</h2><span id="st-sub" class="dim"></span>
+    <div class="spacer"></div><button class="act quiet" data-close>閉じる</button>
+  </div>
+  <div class="toolbar">
+    <div id="st-period" class="tabs"></div>
+    <div class="spacer"></div>
+    <div id="st-metric" class="tabs"></div>
+  </div>
+  <div class="st-top">
+    <div class="st-pie"><div class="colhead">割合</div><svg id="pie" viewBox="0 0 300 300"></svg><div id="st-total" class="dim"></div></div>
+    <div class="st-rank"><div class="colhead">順位</div><div id="rank"></div></div>
+  </div>
+  <div class="colhead">研究室全体の GPU（平均使用率と、動いている GPU の数）</div>
+  <svg id="line1" class="chart" preserveAspectRatio="none"></svg>
+  <div class="colhead">上位 5 人の日ごとの GPU 時間</div>
+  <svg id="line2" class="chart" preserveAspectRatio="none"></svg>
+  <p id="st-note" class="dim note"></p>
+</dialog>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h2 id="dlg-title"></h2>
+    <div id="dlg-body"></div>
+    <div class="err" id="dlg-err"></div>
+    <div class="dlg-buttons" id="dlg-buttons"></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

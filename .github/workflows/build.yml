@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tests/smoke.py
+      - name: launch from the app bundle
+        if: runner.os == 'macOS'
+        run: |
+          python -m menglab --install
+          open "$HOME/Applications/研究室 GPU.app"
+          for i in $(seq 30); do curl -s http://127.0.0.1:18780/api/ping | grep -q menglab && exit 0; sleep 1; done
+          exit 1
+
+  windows-exe:
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: pyinstaller --onefile --noconsole --name menglab-gpu --add-data "menglab/web:menglab/web" lab_gpu.py
+      - run: python tests/exe_smoke.py dist/menglab-gpu.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menglab-gpu-windows
+          path: dist/menglab-gpu.exe
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/menglab-gpu.exe
